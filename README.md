@@ -10,7 +10,7 @@ StudyPath helps students explore international university programmes, scholarshi
 
 ## Versioned data and review
 
-All catalogue data is stored in immutable cumulative snapshots in data/versions/. The original baseline is v1; new information is added in later versions without overwriting previous records. Possible duplicates are marked duplicate_review and remain available for manual review.
+All catalogue data is stored in immutable cumulative snapshots in data/versions/. The original baseline is v1. The latest snapshot is v2, which adds 46 updated DAAD programme records using supersedesId links while retaining all historical records. New information is added in later versions without overwriting previous records. Possible duplicates are marked duplicate_review and remain available for manual review.
 
 - Data update tracker: data/UPDATE_TRACKER.md
 - Data changelog: data/CHANGELOG.md
