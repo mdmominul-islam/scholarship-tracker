@@ -14,7 +14,7 @@ import os
 import re
 import time
 from pathlib import Path
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit
 
 import requests
 from bs4 import BeautifulSoup
@@ -37,13 +37,18 @@ HEADERS = {
 DEGREES = [(1, "Bachelor"), (2, "Master")]
 
 def get(url: str, *, params=None, headers=None):
+    parsed = urlsplit(url)
+    if parsed.scheme != 'https' or parsed.hostname not in {'www2.daad.de'} or parsed.username or parsed.password:
+        raise ValueError('Blocked request to a non-DAAD or non-HTTPS URL.')
     last = None
     for attempt in range(2):
         try:
             response = requests.get(
                 url, params=params, headers=headers or HEADERS,
-                timeout=TIMEOUT
+                timeout=TIMEOUT, allow_redirects=False
             )
+            if 300 <= response.status_code < 400:
+                raise RuntimeError('DAAD returned a redirect; refusing to follow it automatically.')
             response.raise_for_status()
             return response
         except Exception as exc:
