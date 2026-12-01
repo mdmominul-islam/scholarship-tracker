@@ -39,7 +39,7 @@ for (const version of versions) {
       assert(!ids.has(row.id), version + '/' + file + ' has duplicate ID ' + row.id + '.');
       ids.set(row.id, row);
       assert(statuses.has(row.recordStatus), version + '/' + file + ' row ' + row.id + ' has invalid recordStatus.');
-      assert(row.version === version, version + '/' + file + ' row ' + row.id + ' has incorrect version metadata.');
+      assert(row.version === version || (manifest.snapshotMode === 'overlay' && previous?.[key]?.ids.has(row.id)), version + '/' + file + ' row ' + row.id + ' has incorrect version metadata.');
       if (key === 'programmes') {
         for (const field of ['degreeType','country','university','programme']) assert(String(row[field] || '').trim(), version + ' programme ' + row.id + ' missing ' + field + '.');
         validateUrl(row.sourceUrl, version + ' programme ' + row.id + ' sourceUrl');
