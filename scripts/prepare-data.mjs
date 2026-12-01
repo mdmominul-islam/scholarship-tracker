@@ -20,12 +20,21 @@ const snapshots = [];
 for (const version of versionNames) {
   const folder = new URL(version + '/', versionsRoot);
   const manifest = await readJson(new URL('manifest.json', folder));
-  const programmes = rowsOf(await readJson(new URL('programmes.json', folder)), 'programmes');
-  const universities = rowsOf(await readJson(new URL('universities.json', folder)), 'universities');
-  const scholarships = rowsOf(await readJson(new URL('scholarships.json', folder)), 'scholarships');
-  const countries = rowsOf(await readJson(new URL('countries.json', folder)), 'countries');
+  let programmes, universities, scholarships, countries;
+  if (manifest.snapshotMode === 'overlay') {
+    const parent = snapshots.find(x => x.version === manifest.parentVersion);
+    if (!parent) throw new Error('Missing parent snapshot for ' + version + ': ' + manifest.parentVersion);
+    const updates = rowsOf(await readJson(new URL('programme-updates.json', folder)), 'programmes');
+    programmes = [...parent.programmes, ...updates];
+    universities = parent.universities; scholarships = parent.scholarships; countries = parent.countries;
+  } else {
+    programmes = rowsOf(await readJson(new URL('programmes.json', folder)), 'programmes');
+    universities = rowsOf(await readJson(new URL('universities.json', folder)), 'universities');
+    scholarships = rowsOf(await readJson(new URL('scholarships.json', folder)), 'scholarships');
+    countries = rowsOf(await readJson(new URL('countries.json', folder)), 'countries');
+  }
   if (manifest.version !== version) throw new Error('Version manifest mismatch: ' + version);
-  snapshots.push({ version, folder, manifest, programmes, universities, scholarships, countries });
+  snapshots.push({ version, folder, manifest, snapshotMode: manifest.snapshotMode, programmes, universities, scholarships, countries });
 }
 const latest = snapshots[snapshots.length - 1];
 function activeRecords(records) {
@@ -40,8 +49,15 @@ if (!programmes.length) throw new Error('Latest snapshot contains no programme r
 for (const snapshot of snapshots) {
   const publicDir = new URL('versions/' + snapshot.version + '/', outputDir);
   await mkdir(publicDir, { recursive: true });
-  for (const file of ['manifest.json', 'programmes.json', 'universities.json', 'scholarships.json', 'countries.json']) {
-    await copyFile(new URL(file, snapshot.folder), new URL(file, publicDir));
+  if (snapshot.snapshotMode === 'overlay') {
+    await writeFile(new URL('manifest.json', publicDir), JSON.stringify(snapshot.manifest, null, 2) + '\n', 'utf8');
+    for (const [key, rows] of Object.entries({ programmes: snapshot.programmes, universities: snapshot.universities, scholarships: snapshot.scholarships, countries: snapshot.countries })) {
+      await writeFile(new URL(key + '.json', publicDir), JSON.stringify({ version: snapshot.version, generatedAt: snapshot.manifest.createdAt, count: rows.length, [key]: rows }, null, 2) + '\n', 'utf8');
+    }
+  } else {
+    for (const file of ['manifest.json', 'programmes.json', 'universities.json', 'scholarships.json', 'countries.json']) {
+      await copyFile(new URL(file, snapshot.folder), new URL(file, publicDir));
+    }
   }
 }
 const sourceDir = new URL('source/', new URL('v1/', versionsRoot));

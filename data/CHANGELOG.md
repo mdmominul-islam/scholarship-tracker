@@ -15,3 +15,15 @@
 - Verification: this is a historical baseline. Current programme availability, fees, deadlines, eligibility and funding require official-source verification.
 
 No later version has been promoted yet. Future additions and corrections must be added in a new cumulative version.
+
+## v2 — DAAD programme detail refresh
+
+**Date:** 2026-12-01  
+**Type:** Cumulative update; review status  
+**Parent:** v1
+
+- Added 46 updated DAAD programme records (each supersedes its matching v1 record without modifying v1).
+- Refreshed official university links and selected language/admission details where useful information was newly available.
+- Retained all 3,111 original programme records, 528 universities, 358 funding references and 47 countries.
+- No new university or scholarship records were promoted in this refresh.
+- All updated programme records remain marked as requiring university-level verification.
