@@ -1,38 +1,114 @@
+<div align="center">
+
 # StudyPath
 
-> **Study-abroad research and programme discovery platform**
+### Your global education journey, organised.
 
-### Live Website
+Discover international study opportunities, explore university programmes and scholarships, and plan your next steps with one research-focused platform.
 
-**[Visit StudyPath →](https://mdmominul-islam.github.io/scholarship-tracker/)**
+<p>
+  <a href="https://mdmominul-islam.github.io/scholarship-tracker/">
+    <img src="https://img.shields.io/badge/Explore%20StudyPath-Visit%20website-168C83?style=for-the-badge" alt="Visit StudyPath" />
+  </a>
+  <a href="https://mdmominul-islam.github.io/scholarship-tracker/data-versions/">
+    <img src="https://img.shields.io/badge/Explore-Data%20history-173B57?style=for-the-badge" alt="Explore data history" />
+  </a>
+</p>
 
-StudyPath helps students explore international university programmes, scholarships, admission requirements and study-abroad opportunities.
+<p>
+  <img src="https://img.shields.io/badge/Current%20snapshot-v2-173B57?style=flat-square" alt="Current snapshot v2" />
+  <img src="https://img.shields.io/badge/Programme%20updates-46-168C83?style=flat-square" alt="46 programme updates" />
+  <img src="https://img.shields.io/badge/Last%20catalogue%20update-01%20Dec%202026-64748B?style=flat-square" alt="Last catalogue update 1 December 2026" />
+</p>
 
-## Versioned data and review
+</div>
 
-All catalogue data is stored in immutable cumulative snapshots in data/versions/. The original baseline is v1. The latest snapshot is v2, which adds 46 updated DAAD programme records using supersedesId links while retaining all historical records. New information is added in later versions without overwriting previous records. Possible duplicates are marked duplicate_review and remain available for manual review.
+---
 
-- Data update tracker: data/UPDATE_TRACKER.md
-- Data changelog: data/CHANGELOG.md
-- Versioning policy: data/versions/README.md
-- Content management guide: CONTENT-MANAGEMENT-GUIDE.md
-- Review versions in the application: https://mdmominul-islam.github.io/scholarship-tracker/data-versions/
+## At a glance
 
-Automated DAAD refreshes are saved as review candidates in data/incoming/; they are not promoted to the live catalogue automatically.
+StudyPath brings international programme and funding information together with practical tools for organising an application journey.
 
-## Student planning tools
+| **3,111** | **528** | **358** | **47** | **509** |
+|:---:|:---:|:---:|:---:|:---:|
+| Active programmes | Universities | Funding references | Countries | Source URLs |
 
-The application includes shortlist, comparison, document checklist, application tracker, cost calculator and deadline planner tools. Individual planning entries remain in each visitor's browser storage; the repository does not hold a central database of private tracker entries.
+<sub>The v2 snapshot contains 3,157 programme rows in total: 3,111 active records and 46 earlier records retained as history after updates.</sub>
 
-## Research and information approach
+## Explore the platform
 
-Programme availability, tuition fees, eligibility requirements, funding, language requirements and deadlines can change. Users should verify current details through official university and scholarship-provider sources.
+| Area | What you can do |
+|---|---|
+| **Programme discovery** | Search international study programmes by degree, subject, institution and destination. |
+| **University directory** | Explore universities and review their available programme information. |
+| **Scholarship and funding references** | Browse funding information and follow the available source links. |
+| **Student planning tools** | Build a shortlist, compare options, organise documents, track applications, estimate costs and plan deadlines. |
+| **Research resources** | Use the platform's guidance and reference pages to support your study-abroad research. |
 
-## Researcher
+### Quick navigation
+
+- [Home — Explore StudyPath](https://mdmominul-islam.github.io/scholarship-tracker/)
+- [Course Finder](https://mdmominul-islam.github.io/scholarship-tracker/courses/)
+- [Countries](https://mdmominul-islam.github.io/scholarship-tracker/countries/)
+- [Universities](https://mdmominul-islam.github.io/scholarship-tracker/universities/)
+- [Scholarships and funding](https://mdmominul-islam.github.io/scholarship-tracker/scholarships/)
+- [Global Search](https://mdmominul-islam.github.io/scholarship-tracker/search/)
+- [Resources](https://mdmominul-islam.github.io/scholarship-tracker/resources/)
+
+---
+
+## Data quality and version history
+
+StudyPath uses an **immutable, cumulative data model**. New information is added in a later snapshot so that earlier records remain available for reference and review.
+
+<div align="center">
+
+| Snapshot | Description | Records |
+|:---:|---|---:|
+| **v1** | Original baseline, preserved unchanged | 3,111 programmes |
+| **v2** | DAAD programme detail refresh; 46 updated records | 3,157 total programme rows |
+
+</div>
+
+### How updates are managed
+
+- **Historical records are preserved.** Earlier snapshots are not silently overwritten or deleted.
+- **Corrections are traceable.** Updated programme records use a new ID and a `supersedesId` link to the earlier record.
+- **Possible duplicates remain reviewable.** Records marked `duplicate_review` are retained for manual assessment.
+- **Incoming research is not published automatically.** Scheduled DAAD refreshes are saved under `data/incoming/` for review before promotion.
+- **Verification status is visible.** The 46 records added in v2 still require university-level confirmation. Check current admission requirements, language evidence, fees and deadlines with the institution.
+
+### Review the data
+
+| Resource | Purpose |
+|---|---|
+| [Data Version History](https://mdmominul-islam.github.io/scholarship-tracker/data-versions/) | Compare snapshots and inspect catalogue records in the application. |
+| [Data Update Tracker](data/UPDATE_TRACKER.md) | Review version dates, update counts and verification notes. |
+| [Data Changelog](data/CHANGELOG.md) | Read the changes recorded for each snapshot. |
+| [Versioning Policy](data/versions/README.md) | Understand the rules for preserving and updating records. |
+| [Content Management Guide](CONTENT-MANAGEMENT-GUIDE.md) | Follow the workflow for reviewing and adding new data. |
+
+---
+
+## Student privacy
+
+Personal planning entries—including shortlist items, application progress, checklists and planning notes—are stored in the visitor's own browser using local storage. They are not uploaded to a central StudyPath account database by this repository.
+
+## Researcher and project maintainer
 
 **Mominul Islam**  
-**Public Health Researcher | Health & Social Research**
+*Public Health Researcher | Health & Social Research*
 
-## Disclaimer
+## Important information
 
-StudyPath is an independent project and is not affiliated with universities, governments, scholarship providers or immigration authorities. Information is provided for educational and planning purposes only.
+StudyPath is an independent educational research and planning project. It is not affiliated with any university, government, scholarship provider or immigration authority.
+
+Programme availability, tuition fees, admission criteria, language requirements, funding conditions and deadlines can change. Catalogue entries are provided as research references, not guarantees. **Always confirm current information with the official university or scholarship-provider website before applying.**
+
+---
+
+<div align="center">
+
+**StudyPath · Explore carefully. Compare confidently. Plan your next step.**
+
+</div>
