@@ -19,9 +19,15 @@ for (const version of versions) {
   const folder = new URL(version + '/', versionsRoot);
   const manifest = await readJson(new URL('manifest.json', folder));
   const sets = {};
+  const rawRows = {};
+  if (manifest.snapshotMode === 'overlay') {
+    assert(previous, version + ' overlay has no parent snapshot.');
+    assert(manifest.parentVersion === previous.version, version + ' parentVersion does not match the previous snapshot.');
+    rawRows.programmes = [...previous.programmes.rows, ...rowsOf(await readJson(new URL('programme-updates.json', folder)), 'programmes')];
+    rawRows.universities = previous.universities.rows; rawRows.scholarships = previous.scholarships.rows; rawRows.countries = previous.countries.rows;
+  }
   for (const [file, key] of [['programmes.json','programmes'],['universities.json','universities'],['scholarships.json','scholarships'],['countries.json','countries']]) {
-    const payload = await readJson(new URL(file, folder));
-    const rows = rowsOf(payload, key);
+    const rows = manifest.snapshotMode === 'overlay' ? rawRows[key] : rowsOf(await readJson(new URL(file, folder)), key);
     assert(Array.isArray(rows), version + '/' + file + ' must contain an array.');
     const ids = new Map(), names = new Set();
     for (const [i, row] of rows.entries()) {
