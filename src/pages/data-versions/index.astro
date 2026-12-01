@@ -1,0 +1,77 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { readFile } from 'node:fs/promises';
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : import.meta.env.BASE_URL + '/';
+const history = JSON.parse(await readFile('public/data/version-history.json', 'utf8'));
+const versions = history.versions || [];
+const firstVersion = versions[0]?.version || 'v1';
+const latestVersion = history.latestVersion || firstVersion;
+---
+<BaseLayout title="Data Version History | StudyPath" description="Inspect and compare immutable programme, university and scholarship data snapshots.">
+<main class="container py-12">
+  <a class="text-sm font-bold text-teal-700" href={base}>← StudyPath home</a>
+  <div class="section-heading mt-7"><div><p class="eyebrow teal">TRANSPARENT DATA MANAGEMENT</p><h1 class="text-3xl font-extrabold">Data version history</h1><p class="muted mt-2 max-w-3xl">Review original and newly collected records separately. Compare snapshots and inspect record status, sources and changes.</p></div></div>
+  <div class="surface mt-6 p-5"><div class="flex flex-wrap items-center justify-between gap-3"><div><h2 class="font-bold">Immutable snapshot policy</h2><p class="muted mt-1 text-sm">Previous versions are retained. Possible duplicates are flagged for manual review, never automatically removed.</p></div><a class="btn soft small" href="https://github.com/mdmominul-islam/scholarship-tracker/tree/main/data/versions" target="_blank" rel="noopener noreferrer">Inspect version files on GitHub ↗</a></div></div>
+  <section class="mt-8"><div class="section-heading"><div><p class="eyebrow teal">SNAPSHOT INDEX</p><h2 class="text-2xl font-bold">Available versions</h2></div></div><div class="overflow-x-auto surface p-3"><table class="w-full text-left text-sm"><thead><tr><th class="p-2">Version</th><th class="p-2">Date</th><th class="p-2">Programmes</th><th class="p-2">Universities</th><th class="p-2">Funding refs</th><th class="p-2">Status</th></tr></thead><tbody>{versions.map(v => <tr class="border-t"><td class="p-2 font-semibold">{v.version}</td><td class="p-2">{v.createdAt || '—'}</td><td class="p-2">{v.counts?.programmes ?? 0}</td><td class="p-2">{v.counts?.universities ?? 0}</td><td class="p-2">{v.counts?.scholarships ?? 0}</td><td class="p-2">{v.status || 'locked'}</td></tr>)}</tbody></table></div></section>
+  <section class="mt-8"><div class="section-heading"><div><p class="eyebrow teal">VERSION COMPARISON</p><h2 class="text-2xl font-bold">Compare two snapshots</h2></div></div><div class="surface grid gap-3 p-4 md:grid-cols-2"><label class="text-sm font-semibold">Older version<select id="versionA" class="field mt-1">{versions.map(v => <option value={v.version} selected={v.version === firstVersion}>{v.version} · {v.label}</option>)}</select></label><label class="text-sm font-semibold">Newer version<select id="versionB" class="field mt-1">{versions.map(v => <option value={v.version} selected={v.version === latestVersion}>{v.version} · {v.label}</option>)}</select></label></div><div class="surface mt-3 grid grid-cols-2 gap-3 p-4 md:grid-cols-4"><div><p class="muted text-xs">Added</p><p id="addedCount" class="text-2xl font-bold">—</p></div><div><p class="muted text-xs">Changed IDs</p><p id="changedCount" class="text-2xl font-bold">—</p></div><div><p class="muted text-xs">Not present in newer</p><p id="missingCount" class="text-2xl font-bold">—</p></div><div><p class="muted text-xs">Unchanged</p><p id="sameCount" class="text-2xl font-bold">—</p></div></div><p class="muted mt-2 text-xs">A missing record is reported for review only. Earlier snapshots remain unchanged.</p></section>
+  <section class="mt-8"><div class="section-heading"><div><p class="eyebrow teal">RECORD EXPLORER</p><h2 class="text-2xl font-bold">Inspect records</h2><p class="muted mt-1">The table shows records from the selected newer version.</p></div></div><div class="surface grid gap-3 p-4 md:grid-cols-3"><label class="text-sm font-semibold">Data category<select id="category" class="field mt-1"><option value="programmes">Programmes</option><option value="universities">Universities</option><option value="scholarships">Scholarships / funding</option><option value="countries">Countries</option></select></label><label class="text-sm font-semibold">Record status<select id="statusFilter" class="field mt-1"><option value="">All statuses</option><option value="original">Original</option><option value="new">New</option><option value="updated">Updated</option><option value="duplicate_review">Duplicate review</option><option value="verified">Verified</option></select></label><label class="text-sm font-semibold">Search records<input id="recordSearch" class="field mt-1" type="search" placeholder="University, programme, country…"/></label></div><div class="flex flex-wrap items-center justify-between gap-3 py-3"><p id="recordStatus" class="muted text-sm" aria-live="polite">Loading records…</p><a id="rawLink" class="text-sm font-bold text-teal-700" href={`${base}data/versions/${latestVersion}/programmes.json`} target="_blank" rel="noopener noreferrer">Open raw snapshot ↗</a></div><div class="overflow-x-auto surface p-3"><table class="w-full text-left text-sm"><thead id="recordHead"></thead><tbody id="recordRows"><tr><td class="p-3 muted">Loading…</td></tr></tbody></table></div><div class="center mt-4"><button id="loadMore" class="btn soft" hidden>Load more</button></div></section>
+  <div class="surface mt-8 p-5"><h2 class="font-bold">Review and deletion rules</h2><ul class="muted mt-2 list-disc space-y-1 pl-5 text-sm"><li><strong>original</strong>: retained from the original baseline.</li><li><strong>new</strong>: newly collected record, pending verification.</li><li><strong>updated</strong>: a new corrected record that references the older record using <code>supersedesId</code>.</li><li><strong>duplicate_review</strong>: possible duplicate awaiting a human decision.</li><li><strong>verified</strong>: checked against the relevant official source.</li></ul><p class="muted mt-3 text-sm">No automated cleanup or deletion is performed. Personal application tracker entries remain in each visitor's browser storage and are not published here.</p></div>
+</main>
+<script define:vars={{ base }}>
+const $ = id => document.getElementById(id);
+const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let rows = [], limit = 40; const cache = new Map();
+const files = {programmes:'programmes.json',universities:'universities.json',scholarships:'scholarships.json',countries:'countries.json'};
+async function snapshot(version, category) {
+ const key=version+':'+category; if(cache.has(key)) return cache.get(key);
+ const response=await fetch(base+'data/versions/'+version+'/'+files[category]);
+ if(!response.ok) throw new Error('Could not load '+version+' '+category);
+ const payload=await response.json(); const list=Array.isArray(payload)?payload:payload[category]||[];
+ cache.set(key,list); return list;
+}
+function compare(a,b) {
+ const ma=new Map(a.map(x=>[x.id||x.name,x])), mb=new Map(b.map(x=>[x.id||x.name,x]));
+ let added=0,changed=0,same=0,missing=0;
+ for(const [id,item] of mb){if(!ma.has(id))added++;else if(JSON.stringify(ma.get(id))!==JSON.stringify(item))changed++;else same++;}
+ for(const id of ma.keys())if(!mb.has(id))missing++;
+ return {added,changed,same,missing};
+}
+function values(item,c) {
+ if(c==='programmes')return [item.programme,item.university,item.country,item.degreeType,item.recordStatus,item.version];
+ if(c==='universities')return [item.name,item.country,item.city,item.programmeCount,item.recordStatus,item.version];
+ if(c==='scholarships')return [item.name,item.provider,item.country,item.programme,item.recordStatus,item.version];
+ return [item.name,item.programmeCount,(item.degrees||[]).join(', '),item.recordStatus,item.version];
+}
+function headers(c) {
+ if(c==='programmes')return ['Programme','University','Country','Degree','Status','Version','Source'];
+ if(c==='universities')return ['University','Country','City','Programmes','Status','Version','Source'];
+ if(c==='scholarships')return ['Funding reference','Provider','Country','Programme','Status','Version','Source'];
+ return ['Country','Programmes','Degrees','Status','Version','Source'];
+}
+function render() {
+ const c=$('category').value, status=$('statusFilter').value, q=$('recordSearch').value.trim().toLowerCase();
+ const filtered=rows.filter(x=>(!status||x.recordStatus===status)&&(!q||JSON.stringify(x).toLowerCase().includes(q)));
+ $('recordHead').innerHTML='<tr>'+headers(c).map(h=>'<th class="border-b p-2">'+esc(h)+'</th>').join('')+'</tr>';
+ $('recordRows').innerHTML=filtered.slice(0,limit).map(item=>{
+  const cells=values(item,c).map(v=>'<td class="border-b p-2 align-top">'+esc(v||'—')+'</td>').join('');
+  const url=item.sourceUrl||item.officialUrl||(item.officialLinks||[])[0]||'';
+  const link=/^https?:\/\//i.test(url)?'<a class="font-semibold text-teal-700" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">Source ↗</a>':'Not supplied';
+  return '<tr>'+cells+'<td class="border-b p-2">'+link+'</td></tr>';
+ }).join('')||'<tr><td class="p-3 muted" colspan="7">No matching records.</td></tr>';
+ $('recordStatus').textContent=filtered.length.toLocaleString()+' matching records · '+rows.length.toLocaleString()+' in selected snapshot.';
+ $('loadMore').hidden=filtered.length<=limit; $('loadMore').textContent='Load more ('+(filtered.length-limit).toLocaleString()+')';
+}
+async function refresh() {
+ try {
+  const a=$('versionA').value,b=$('versionB').value,c=$('category').value;
+  const [oldRows,newRows]=await Promise.all([snapshot(a,c),snapshot(b,c)]);
+  const result=compare(oldRows,newRows);
+  for(const [id,n] of Object.entries({addedCount:result.added,changedCount:result.changed,missingCount:result.missing,sameCount:result.same}))$(id).textContent=n.toLocaleString();
+  rows=newRows;limit=40;render();$('rawLink').href=base+'data/versions/'+b+'/'+files[c];$('rawLink').textContent='Open '+b+' '+c+' snapshot ↗';
+ } catch(e) {$('recordStatus').textContent=e.message;}
+}
+['versionA','versionB','category'].forEach(id=>$(id).addEventListener('change',refresh));
+$('statusFilter').addEventListener('change',render);$('recordSearch').addEventListener('input',render);
+$('loadMore').addEventListener('click',()=>{limit+=40;render();});refresh();
+</script>
+</BaseLayout>

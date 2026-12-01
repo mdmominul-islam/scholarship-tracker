@@ -10,6 +10,7 @@ from __future__ import annotations
 import concurrent.futures
 import datetime as dt
 import json
+import os
 import re
 import time
 from pathlib import Path
@@ -19,7 +20,7 @@ import requests
 from bs4 import BeautifulSoup
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT = ROOT / "daad-programmes.json"
+OUTPUT = Path(os.environ.get("DAAD_OUTPUT", ROOT / "data" / "incoming" / f"daad-programmes-{dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%SZ')}.json"))
 BASE = "https://www2.daad.de"
 API = BASE + "/deutschland/studienangebote/international-programmes/api/solr/en/search.json"
 RESULT_PAGE = BASE + "/deutschland/studienangebote/international-programmes/en/result/"
@@ -216,6 +217,8 @@ def normalize(course: dict, detail: dict) -> dict:
     }
 
 def main():
+    # Always write to a unique review candidate; never replace the live catalogue.
+    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     by_degree = {}
     for degree_id, degree_name in DEGREES:
         by_degree[degree_name] = fetch_degree(degree_id, degree_name)

@@ -6,51 +6,27 @@
 
 **[Visit StudyPath →](https://mdmominul-islam.github.io/scholarship-tracker/)**
 
-StudyPath is an independent information platform created by **Mominul Islam** to help students explore international university programmes, scholarships, admission requirements, and study-abroad opportunities in a structured way.
+StudyPath helps students explore international university programmes, scholarships, admission requirements and study-abroad opportunities.
 
-## About the project
+## Versioned data and review
 
-The website brings university and programme information together in a searchable interface so students can compare opportunities by:
+All catalogue data is stored in immutable cumulative snapshots in data/versions/. The original baseline is v1; new information is added in later versions without overwriting previous records. Possible duplicates are marked duplicate_review and remain available for manual review.
 
-- University
-- Programme / subject
-- Country
-- Degree level
-- Scholarship and funding
-- Admission requirements
-- Study-abroad resources
+- Data update tracker: data/UPDATE_TRACKER.md
+- Data changelog: data/CHANGELOG.md
+- Versioning policy: data/versions/README.md
+- Content management guide: CONTENT-MANAGEMENT-GUIDE.md
+- Review versions in the application: https://mdmominul-islam.github.io/scholarship-tracker/data-versions/
 
-## What I built
+Automated DAAD refreshes are saved as review candidates in data/incoming/; they are not promoted to the live catalogue automatically.
 
-This project includes:
+## Student planning tools
 
-- A searchable programme database
-- University and country directories
-- Subject and degree-level filtering
-- Scholarship and funding information
-- Official-source links for programme information
-- Student planning and application resources
-- Application-document support information
-- Responsive web interface for desktop and mobile
+The application includes shortlist, comparison, document checklist, application tracker, cost calculator and deadline planner tools. Individual planning entries remain in each visitor's browser storage; the repository does not hold a central database of private tracker entries.
 
 ## Research and information approach
 
-The project focuses on organising publicly available higher-education information into a structured, searchable format. Programme availability, tuition fees, eligibility requirements, funding, language requirements, and deadlines can change, so users should verify current details with the relevant official institution.
-
-## Application support
-
-The website provides information about support for:
-
-- Statement of Purpose (SOP)
-- CV / Academic Resume
-- Motivation Letter
-- Recommendation Letter drafting support
-
-All application documents should be based on the applicant's genuine academic, professional, and personal information. Recommendation letters must be reviewed and approved by the actual recommender.
-
-## Project status
-
-**Active project** — programme coverage, subjects, universities, and research resources are being expanded progressively.
+Programme availability, tuition fees, eligibility requirements, funding, language requirements and deadlines can change. Users should verify current details through official university and scholarship-provider sources.
 
 ## Researcher
 
@@ -59,9 +35,4 @@ All application documents should be based on the applicant's genuine academic, p
 
 ## Disclaimer
 
-StudyPath is an independent project and is not affiliated with universities, governments, scholarship providers, or immigration authorities. Information is provided for educational and planning purposes. Users should verify current requirements and deadlines through official sources.
-
----
-
-**Live site:** https://mdmominul-islam.github.io/scholarship-tracker/  
-**Repository:** https://github.com/mdmominul-islam/scholarship-tracker
+StudyPath is an independent project and is not affiliated with universities, governments, scholarship providers or immigration authorities. Information is provided for educational and planning purposes only.
