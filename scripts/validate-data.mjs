@@ -76,7 +76,9 @@ for (const version of versions) {
 }
 const catalogue = await readJson(new URL('programme-catalogue.json', publicDir));
 assert(catalogue.version === versions[versions.length - 1], 'Combined catalogue does not use the latest version.');
-assert(catalogue.programmes.length === previous.programmes.rows.length, 'Combined catalogue dropped historical programme records.');
+const supersededProgrammeIds = new Set(previous.programmes.rows.map(x => x.supersedesId).filter(Boolean));
+const expectedActiveProgrammeCount = previous.programmes.rows.filter(x => !supersededProgrammeIds.has(x.id)).length;
+assert(catalogue.programmes.length === expectedActiveProgrammeCount, 'Combined catalogue active programme count mismatch.');
 const duplicateRows = previous.programmes.rows.filter(x => x.recordStatus === 'duplicate_review');
 console.log('✓ Duplicate review records retained:', duplicateRows.length);
 console.log('✓ Version history is cumulative; no old records were deleted or overwritten.');
