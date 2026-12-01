@@ -17,9 +17,20 @@ const targetDir = new URL(nextVersion + '/', root);
 await mkdir(targetDir, { recursive: true });
 const categories = ['programmes','universities','scholarships','countries'];
 const data = {};
-for (const category of categories) {
-  const payload = JSON.parse(await readFile(new URL(category + '.json', sourceDir), 'utf8'));
-  data[category] = payload[category] || [];
+const previousManifest = JSON.parse(await readFile(new URL('manifest.json', sourceDir), 'utf8'));
+if (previousManifest.snapshotMode === 'overlay') {
+  const parentDir = new URL(previousManifest.parentVersion + '/', root);
+  for (const category of categories) {
+    const payload = JSON.parse(await readFile(new URL(category + '.json', parentDir), 'utf8'));
+    data[category] = payload[category] || [];
+  }
+  const delta = JSON.parse(await readFile(new URL('programme-updates.json', sourceDir), 'utf8'));
+  data.programmes.push(...(delta.programmes || []));
+} else {
+  for (const category of categories) {
+    const payload = JSON.parse(await readFile(new URL(category + '.json', sourceDir), 'utf8'));
+    data[category] = payload[category] || [];
+  }
 }
 const manifest = JSON.parse(await readFile(new URL('manifest.json', sourceDir), 'utf8'));
 const incoming = Object.fromEntries(categories.map(k => [k, Array.isArray(input[k]) ? input[k] : []]));
@@ -34,6 +45,10 @@ for (const category of ['programmes','universities','scholarships']) {
     const row = { ...raw };
     row.id = row.id || nextVersion + '-' + category.slice(0,-1) + '-' + String(i + 1).padStart(4,'0');
     if (existingIds[category].has(row.id)) throw new Error('Record ID already exists: ' + row.id);
+    const sourceMatch = category === 'programmes' && row.sourceDataset && row.sourceRecordId
+      ? data.programmes.find(old => old.sourceDataset === row.sourceDataset && String(old.sourceRecordId) === String(row.sourceRecordId))
+      : null;
+    if (sourceMatch && row.recordStatus !== 'updated') { row.recordStatus = 'updated'; row.supersedesId = row.supersedesId || sourceMatch.id; }
     row.version = nextVersion;
     row.recordStatus = row.recordStatus || 'new';
     if (!allowed.has(row.recordStatus)) throw new Error('Invalid status for ' + row.id);
