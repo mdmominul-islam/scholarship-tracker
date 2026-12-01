@@ -86,6 +86,7 @@ manifest.version = nextVersion;
 manifest.label = input.label || ('Cumulative update ' + nextVersion);
 manifest.versionType = 'cumulative';
 manifest.status = 'review';
+manifest.snapshotMode = 'full';
 manifest.parentVersion = previousVersion;
 manifest.createdAt = date;
 manifest.counts = {

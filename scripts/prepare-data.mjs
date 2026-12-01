@@ -83,10 +83,11 @@ await writeJson('universities.json', { generatedAt: new Date().toISOString(), ve
 await writeJson('scholarships.json', { generatedAt: new Date().toISOString(), version: latest.version, count: scholarships.length, scholarships });
 const versionHistory = snapshots.map(s => ({
   version: s.version, label: s.manifest.label || s.version, createdAt: s.manifest.createdAt || '',
-  status: s.manifest.status || 'review', counts: s.manifest.counts || {},
-  sourceRecordCounts: s.manifest.sourceRecordCounts || {}, sourceUrlCount: s.manifest.sourceUrlCount || 0,
-  duplicateReview: s.manifest.duplicateReview || {}, changes: s.manifest.changes || [],
-  limitations: s.manifest.limitations || []
+  status: s.manifest.status || 'review', snapshotMode: s.manifest.snapshotMode || 'full',
+  parentVersion: s.manifest.parentVersion || '', addedRecordCounts: s.manifest.addedRecordCounts || {},
+  counts: s.manifest.counts || {}, sourceRecordCounts: s.manifest.sourceRecordCounts || {},
+  sourceUrlCount: s.manifest.sourceUrlCount || 0, duplicateReview: s.manifest.duplicateReview || {},
+  changes: s.manifest.changes || [], limitations: s.manifest.limitations || []
 }));
 await writeJson('version-history.json', { generatedAt: new Date().toISOString(), latestVersion: latest.version, versions: versionHistory });
 console.log('Loaded immutable snapshot:', latest.version);
