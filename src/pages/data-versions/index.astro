@@ -6,6 +6,7 @@ const history = JSON.parse(await readFile('public/data/version-history.json', 'u
 const versions = history.versions || [];
 const firstVersion = versions[0]?.version || 'v1';
 const latestVersion = history.latestVersion || firstVersion;
+const safeExternalUrl = (value) => { try { const url = new URL(String(value)); return url.protocol === 'https:' && !url.username && !url.password ? url.href : ''; } catch { return ''; } };
 ---
 <BaseLayout title="Data Version History | StudyPath" description="Inspect and compare immutable programme, university and scholarship data snapshots.">
 <main class="container py-12">
@@ -22,8 +23,9 @@ const latestVersion = history.latestVersion || firstVersion;
   <section class="mt-8"><div class="section-heading"><div><p class="eyebrow teal">RECORD EXPLORER</p><h2 class="text-2xl font-bold">Inspect records</h2><p class="muted mt-1">The table shows records from the selected newer version.</p></div></div><div class="surface grid gap-3 p-4 md:grid-cols-3"><label class="text-sm font-semibold">Data category<select id="category" class="field mt-1"><option value="programmes">Programmes</option><option value="universities">Universities</option><option value="scholarships">Scholarships / funding</option><option value="countries">Countries</option></select></label><label class="text-sm font-semibold">Record status<select id="statusFilter" class="field mt-1"><option value="">All statuses</option><option value="original">Original</option><option value="new">New</option><option value="updated">Updated</option><option value="duplicate_review">Duplicate review</option><option value="verified">Verified</option></select></label><label class="text-sm font-semibold">Search records<input id="recordSearch" class="field mt-1" type="search" placeholder="University, programme, country…"/></label></div><div class="flex flex-wrap items-center justify-between gap-3 py-3"><p id="recordStatus" class="muted text-sm" aria-live="polite">Loading records…</p><a id="rawLink" class="text-sm font-bold text-teal-700" href={`${base}data/versions/${latestVersion}/programmes.json`} target="_blank" rel="noopener noreferrer">Open raw snapshot ↗</a></div><div class="overflow-x-auto surface p-3"><table class="w-full text-left text-sm"><thead id="recordHead"></thead><tbody id="recordRows"><tr><td class="p-3 muted">Loading…</td></tr></tbody></table></div><div class="center mt-4"><button id="loadMore" class="btn soft" hidden>Load more</button></div></section>
   <div class="surface mt-8 p-5"><h2 class="font-bold">Review and deletion rules</h2><ul class="muted mt-2 list-disc space-y-1 pl-5 text-sm"><li><strong>original</strong>: retained from the original baseline.</li><li><strong>new</strong>: newly collected record, pending verification.</li><li><strong>updated</strong>: a new corrected record that references the older record using <code>supersedesId</code>.</li><li><strong>duplicate_review</strong>: possible duplicate awaiting a human decision.</li><li><strong>verified</strong>: checked against the relevant official source.</li></ul><p class="muted mt-3 text-sm">No automated cleanup or deletion is performed. Personal application tracker entries remain in each visitor's browser storage and are not published here.</p></div>
 </main>
-<script define:vars={{ base }}>
-const $ = id => document.getElementById(id);
+<script>
+const base=import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : import.meta.env.BASE_URL+'/', $ = id => document.getElementById(id);
+const safeExternalUrl=value=>{try{const u=new URL(String(value));return u.protocol==='https:'&&!u.username&&!u.password?u.href:''}catch{return ''}};
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let rows = [], limit = 40; const cache = new Map();
 const files = {programmes:'programmes.json',universities:'universities.json',scholarships:'scholarships.json',countries:'countries.json'};
@@ -60,7 +62,7 @@ function render() {
  $('recordRows').innerHTML=filtered.slice(0,limit).map(item=>{
   const cells=values(item,c).map(v=>'<td class="border-b p-2 align-top">'+esc(v||'—')+'</td>').join('');
   const url=item.sourceUrl||item.officialUrl||(item.officialLinks||[])[0]||'';
-  const link=/^https?:\/\//i.test(url)?'<a class="font-semibold text-teal-700" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">Source ↗</a>':'Not supplied';
+  const link=/^https?:\/\//i.test(url)?'<a class="font-semibold text-teal-700" href="'+esc(safeUrl)+'" target="_blank" rel="noopener noreferrer">Source ↗</a>':'Not supplied';
   return '<tr>'+cells+'<td class="border-b p-2">'+link+'</td></tr>';
  }).join('')||'<tr><td class="p-3 muted" colspan="7">No matching records.</td></tr>';
  $('recordStatus').textContent=filtered.length.toLocaleString()+' matching records · '+rows.length.toLocaleString()+' in selected snapshot.';
