@@ -25,13 +25,6 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
   </head>
   <body>
     <slot />
-    <script>
-      (() => {
-        let saved = null;
-        try { saved = localStorage.getItem('studypath-theme'); } catch { /* Storage may be disabled. */ }
-        const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        document.documentElement.dataset.theme = saved === 'dark' || (!saved && systemDark) ? 'dark' : 'light';
-      })();
-    </script>
+    <script is:inline src={`${base}scripts/theme.js`} defer></script>
   </body>
 </html>
