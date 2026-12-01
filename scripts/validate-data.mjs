@@ -18,16 +18,18 @@ let previous = null;
 for (const version of versions) {
   const folder = new URL(version + '/', versionsRoot);
   const manifest = await readJson(new URL('manifest.json', folder));
+  const snapshotMode = manifest.snapshotMode || 'full';
+  assert(snapshotMode === 'full' || snapshotMode === 'overlay', version + ' has unsupported snapshotMode: ' + snapshotMode + '.');
   const sets = {};
   const rawRows = {};
-  if (manifest.snapshotMode === 'overlay') {
+  if (snapshotMode === 'overlay') {
     assert(previous, version + ' overlay has no parent snapshot.');
     assert(versionNumber(manifest.parentVersion) === versionNumber(version) - 1, version + ' parentVersion does not match the previous snapshot.');
     rawRows.programmes = [...previous.programmes.rows, ...rowsOf(await readJson(new URL('programme-updates.json', folder)), 'programmes')];
     rawRows.universities = previous.universities.rows; rawRows.scholarships = previous.scholarships.rows; rawRows.countries = previous.countries.rows;
   }
   for (const [file, key] of [['programmes.json','programmes'],['universities.json','universities'],['scholarships.json','scholarships'],['countries.json','countries']]) {
-    const rows = manifest.snapshotMode === 'overlay' ? rawRows[key] : rowsOf(await readJson(new URL(file, folder)), key);
+    const rows = snapshotMode === 'overlay' ? rawRows[key] : rowsOf(await readJson(new URL(file, folder)), key);
     assert(Array.isArray(rows), version + '/' + file + ' must contain an array.');
     const ids = new Map(), names = new Set();
     for (const [i, row] of rows.entries()) {
@@ -39,7 +41,7 @@ for (const version of versions) {
       assert(!ids.has(row.id), version + '/' + file + ' has duplicate ID ' + row.id + '.');
       ids.set(row.id, row);
       assert(statuses.has(row.recordStatus), version + '/' + file + ' row ' + row.id + ' has invalid recordStatus.');
-      assert(row.version === version || (manifest.snapshotMode === 'overlay' && previous?.[key]?.ids.has(row.id)), version + '/' + file + ' row ' + row.id + ' has incorrect version metadata.');
+      assert(row.version === version || (snapshotMode === 'overlay' && previous?.[key]?.ids.has(row.id)), version + '/' + file + ' row ' + row.id + ' has incorrect version metadata.');
       if (key === 'programmes') {
         for (const field of ['degreeType','country','university','programme']) assert(String(row[field] || '').trim(), version + ' programme ' + row.id + ' missing ' + field + '.');
         validateUrl(row.sourceUrl, version + ' programme ' + row.id + ' sourceUrl');
