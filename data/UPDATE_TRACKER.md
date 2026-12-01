@@ -18,3 +18,13 @@ This tracker records each snapshot promoted into the live application dataset. F
 ## New-version checklist
 
 For every later version, record the version number, update date, category, added counts, names, source URLs, verification status, changes/corrections, duplicate-review flags and known limitations. Use supersedesId for corrections. Never delete old records automatically.
+
+| v2 | 2026-12-01 | DAAD programme detail refresh | 46 updated records (46 active replacements) | 0 | 0 | 47 total | 509 | Review required; verify with universities |
+
+## v2 review record
+
+- Promoted 46 updated DAAD programme records with refreshed university URLs and selected admission/language details.
+- Each v2 record uses a new ID and `supersedesId` to preserve the corresponding v1 record unchanged.
+- The remaining 2,096 DAAD candidate records were not changed because no useful non-empty update was identified.
+- No new university or scholarship records were promoted in this refresh.
+- Updated records remain marked `Needs verification`; check current requirements directly with the university.
