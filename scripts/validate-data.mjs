@@ -22,7 +22,7 @@ for (const version of versions) {
   const rawRows = {};
   if (manifest.snapshotMode === 'overlay') {
     assert(previous, version + ' overlay has no parent snapshot.');
-    assert(manifest.parentVersion === previous.version, version + ' parentVersion does not match the previous snapshot.');
+    assert(versionNumber(manifest.parentVersion) === versionNumber(version) - 1, version + ' parentVersion does not match the previous snapshot.');
     rawRows.programmes = [...previous.programmes.rows, ...rowsOf(await readJson(new URL('programme-updates.json', folder)), 'programmes')];
     rawRows.universities = previous.universities.rows; rawRows.scholarships = previous.scholarships.rows; rawRows.countries = previous.countries.rows;
   }
