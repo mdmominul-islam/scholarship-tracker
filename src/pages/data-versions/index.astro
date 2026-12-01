@@ -62,7 +62,7 @@ function render() {
  $('recordRows').innerHTML=filtered.slice(0,limit).map(item=>{
   const cells=values(item,c).map(v=>'<td class="border-b p-2 align-top">'+esc(v||'—')+'</td>').join('');
   const url=item.sourceUrl||item.officialUrl||(item.officialLinks||[])[0]||'';
-  const link=/^https?:\/\//i.test(url)?'<a class="font-semibold text-teal-700" href="'+esc(safeUrl)+'" target="_blank" rel="noopener noreferrer">Source ↗</a>':'Not supplied';
+  const safeUrl=safeExternalUrl(url); const link=safeUrl?'<a class="font-semibold text-teal-700" href="'+esc(safeUrl)+'" target="_blank" rel="noopener noreferrer">Source ↗</a>':'Not supplied';
   return '<tr>'+cells+'<td class="border-b p-2">'+link+'</td></tr>';
  }).join('')||'<tr><td class="p-3 muted" colspan="7">No matching records.</td></tr>';
  $('recordStatus').textContent=filtered.length.toLocaleString()+' matching records · '+rows.length.toLocaleString()+' in selected snapshot.';
