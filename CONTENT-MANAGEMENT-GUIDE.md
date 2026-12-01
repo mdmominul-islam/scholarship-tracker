@@ -1,33 +1,38 @@
 # StudyPath Content Management Guide
 
-## Data pipeline
-Before development and production builds, `scripts/prepare-data.mjs` extracts the preserved legacy Master's CSV from root `index.html`, reads the curated Bachelor's JSON and DAAD JSON if available, normalises programme records, removes exact duplicates, and creates combined programme, country, university and funding-reference files in `public/data/`. The original website and source catalogues remain preserved.
+## Versioned data model
 
-## Add a programme
-Edit `global-bachelor-programmes.json` for curated Bachelor records. Provide a unique ID, degree type, country, university, programme, subject, language, duration, tuition, deadline if known, official source URL and verification note. Use `Not confirmed` for unknown facts.
+All live catalogue data comes from immutable cumulative snapshots in data/versions/vN/. The original repository records are preserved in data/versions/v1/; original root JSON sources and index.html remain unchanged. Every later version must retain all previous records unchanged and append additions or corrections. The build validator blocks missing or modified historical records.
 
-## DAAD catalogue
-The existing `scripts/refresh_daad_catalogue.py` retrieves public DAAD International Programmes listings. It is run by the scheduled GitHub Actions workflow or locally with Python 3.12 and the script's dependencies. Do not replace its output with guessed data.
+Read data/versions/README.md before updating data. Record every promotion in data/UPDATE_TRACKER.md and data/CHANGELOG.md.
 
-## Country and university directories
-These are derived from programme data. Adding a properly sourced programme record updates its country and institution entries during the next build.
+## Record statuses
 
-## Funding references
-Funding entries are derived from programme funding text. Confirm current availability, eligibility, coverage and deadline at the scholarship provider before presenting an award as open.
+Use original, new, updated, duplicate_review or verified. Keep stable unique IDs. For a correction, append a new record with a new ID, recordStatus updated and supersedesId pointing to the old record. Do not edit the old record. The application displays the latest corrected record while the historical record remains in the version files. Possible duplicates stay available for manual review.
 
-## Add a guide
-Edit `src/pages/resources/index.astro`. Keep general educational guidance separate from legal, visa and institution-specific rules. Cite official sources for factual rules.
+## Add a new version
 
-## Change settings
-Edit `src/config/site.ts` for brand, email and public URL. Edit `astro.config.mjs` for the GitHub Pages site and base path. Edit `src/styles/global.css` for colours. Edit `src/locales/en.json` and `src/locales/bn.json` for interface translations.
+Prepare data/incoming/approved-additions.json with arrays for programmes, universities, scholarships and optionally countries. Run:
 
-## Validate and publish
-On Windows PowerShell:
-```powershell
-npm install
+```bash
+npm run data:version -- --input data/incoming/approved-additions.json
 npm run build
 ```
-The build runs data preparation and validation. Resolve reported missing fields, duplicate IDs or invalid source URLs before pushing. Review the GitHub Pull Request and deployment workflow before merging to `main`.
 
-## Privacy
-Never add passport numbers, personal documents, bank statements, passwords, medical details or private user records to public JSON. Do not create fake login, upload or admin features. Browser-local planning data is not a secure database.
+Review the generated cumulative snapshot, manifest, changelog and update tracker. The validator blocks removal or modification of previous records.
+
+## DAAD candidate refresh
+
+The scheduled DAAD workflow writes a unique candidate file to data/incoming/. It does not overwrite daad-programmes.json or promote unreviewed records into the application. Verify candidates manually and promote approved additions into a new version.
+
+## Combined application data
+
+Before development and production builds, scripts/prepare-data.mjs reads the latest versioned snapshot and generates public/data/programme-catalogue.json, courses.json, countries.json, universities.json, scholarships.json and version-history.json. No automatic deduplication or deletion occurs.
+
+## Existing application tracker and privacy
+
+Individual visitors' shortlist, application progress, checklist and planning entries are stored in that visitor's browser localStorage. There is no central tracker-record database in this repository. Preserve the existing tracker application code; never publish private application or identity information.
+
+## Review before deletion
+
+No script or scheduled workflow deletes catalogue records. Any future deletion must be explicitly approved by the owner and documented; all previous version folders remain unchanged.
