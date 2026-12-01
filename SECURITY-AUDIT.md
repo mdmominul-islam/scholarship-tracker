@@ -20,11 +20,14 @@ GitHub Pages serves static files. The application has no server-side account sys
 - The DAAD scraper's requests are directed to the configured official DAAD origin. Redirects are disabled and unexpected hosts/schemes are rejected, reducing the risk of a compromised upstream response redirecting the CI runner to an arbitrary host.
 - Dependabot configuration is added for npm, pip and GitHub Actions dependency updates.
 - Secret-file ignore patterns are strengthened.
+- Full-history Gitleaks scan is now part of CI and passed on the hardening branch.
+- Browser-side CSP and referrer metadata were added; the theme script was externalized to remain compatible with the CSP.
+- Dynamic source links in homepage, search, directories and version explorer now accept HTTPS URLs only.
 
 ### Risks that remain / require platform or owner action
 
 - No `package-lock.json` is committed. CI currently generates one from exact direct dependency versions, but transitive dependency resolution can still change over time. Run `npm install` in a trusted development environment, review the generated lockfile and commit it to make installs reproducible.
-- A static GitHub Pages site cannot set arbitrary HTTP response headers from Astro. Meta CSP and referrer policies are only partial substitutes; important headers such as HSTS, frame-ancestors, Permissions-Policy and server-side rate limits require a host/proxy that supports response headers.
+- A static GitHub Pages site cannot set arbitrary HTTP response headers from Astro. The site now emits a restrictive meta CSP and referrer policy, and dynamic external links are limited to HTTPS URLs. A meta CSP is not equivalent to an HTTP response header: directives such as frame-ancestors and HSTS cannot be enforced this way. Important headers such as HSTS, frame-ancestors, Permissions-Policy and server-side rate limits require a host/proxy that supports response headers.
 - The legacy root `index.html` is retained as an archival/static file and contains old client-side features, localStorage, and a third-party FormSubmit endpoint. It is not the Astro source for the deployed route, but remains publicly accessible in the repository. Review whether it must remain at repository root; if it is only an archive, move it under a non-published archive path in a separately reviewed change.
 - Catalogue values are rendered into HTML by client-side templates. Existing escape helpers are present in major renderers, but this pattern is fragile. Prefer DOM `textContent` and element creation for untrusted text, and validate all outbound links using `new URL` with an HTTPS allowlist. Data is public and is not confidential.
 - Browser `localStorage` is not a secure vault. Treat all saved notes, application details and backups as sensitive user data; never store passwords, passport numbers, payment data or identity documents there.
