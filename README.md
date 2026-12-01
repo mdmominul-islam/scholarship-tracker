@@ -33,7 +33,7 @@ StudyPath brings international programme and funding information together with p
 |:---:|:---:|:---:|:---:|:---:|
 | Active programmes | Universities | Funding references | Countries | Source URLs |
 
-<sub>The v2 snapshot contains 3,157 programme rows in total: 3,111 active records and 46 earlier records retained as history after updates.</sub>
+<sub>The v2 history contains 3,157 programme rows: 3,111 active records and 46 superseded v1 records retained for audit. The 46 v2 replacement records are included in the active 3,111.</sub>
 
 ## Explore the platform
 
@@ -59,16 +59,18 @@ StudyPath brings international programme and funding information together with p
 
 ## Data quality and version history
 
-StudyPath uses an **immutable, cumulative data model**. New information is added in a later snapshot so that earlier records remain available for reference and review.
+StudyPath uses an **immutable, logically cumulative data model**. A version may be stored as a full snapshot or a compact overlay. v1 is the full baseline; v2 is an overlay whose manifest points to v1 and whose `programme-updates.json` contains 46 replacement records. The build combines both layers into the complete history without changing v1.
 
 <div align="center">
 
 | Snapshot | Description | Records |
 |:---:|---|---:|
 | **v1** | Original baseline, preserved unchanged | 3,111 programmes |
-| **v2** | DAAD programme detail refresh; 46 updated records | 3,157 total programme rows |
+| **v2** | DAAD programme detail refresh; 46 updated records | 3,157 total historical rows |
 
 </div>
+
+The 46 v2 records use new IDs and `supersedesId` links to their v1 counterparts. The complete v2 history therefore contains 3,157 rows, while the active catalogue displays 3,111 programmes by excluding the superseded v1 IDs and retaining the replacements. The v1 source snapshot remains unchanged.
 
 ### How updates are managed
 
